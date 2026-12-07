@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { AlbumContent } from '#shared/types/album'
+import type { AlbumRole } from '#shared/types/guests'
 
-defineProps<{ ending: AlbumContent['ending'], canUpload: boolean }>()
+defineProps<{ ending: AlbumContent['ending'], role: AlbumRole }>()
 </script>
 
 <template>
@@ -20,7 +21,9 @@ defineProps<{ ending: AlbumContent['ending'], canUpload: boolean }>()
     <p class="back-cover__mast">(My <DaisyMark />Daisy) E-MAGAZINE · The Graduation Issue</p>
     <nav class="back-cover__links" aria-label="Album">
       <a href="#top">Back to the cover ↑</a>
-      <NuxtLink v-if="canUpload" to="/manage">Add or replace Daisy’s photo</NuxtLink>
+      <NuxtLink to="/gallery">Graduation Day photos</NuxtLink>
+      <NuxtLink v-if="role !== 'guest'" to="/guests">Guests</NuxtLink>
+      <NuxtLink v-if="role === 'owner'" to="/manage">Add or replace Daisy’s photo</NuxtLink>
       <form action="/auth/sign-out" method="post"><button type="submit">Sign out</button></form>
     </nav>
   </footer>
