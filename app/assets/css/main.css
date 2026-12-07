@@ -1,0 +1,395 @@
+:root {
+  color-scheme: light dark;
+  --paper: #faf6ef;
+  --ink: #312339;
+  --quiet-ink: #614e68;
+  --lavender: #6c4684;
+  --rule: #bfb0c1;
+  --letter: #fff8ec;
+  --letter-ink: #4e2f59;
+  --envelope-back: #9e7fb8;
+  --envelope-light: #e4d4f2;
+  --envelope-mid: #c8a9e1;
+  --envelope-dark: #ac88ca;
+  --stamp: #5d396e;
+  --seal: #793c64;
+  --seal-rim: #ffffff55;
+  --shaded-plum: #351646;
+  --gold-shadow: #946013;
+  --gold: #d99219;
+  --gold-glow: #ffc738;
+  --gold-reflection: #fff2ab;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #251c2b;
+    --ink: #f6e9f7;
+    --quiet-ink: #d3bfd7;
+    --lavender: #dbc2f0;
+    --rule: #66536c;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cover {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+  max-width: 1440px;
+  padding: clamp(18px, 4vw, 56px);
+  margin-inline: auto;
+}
+
+.cover__masthead,
+.cover__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--quiet-ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.cover__masthead {
+  padding-block: 14px;
+  border-block: 1px solid var(--rule);
+}
+
+.cover__issue {
+  text-align: center;
+  color: var(--ink);
+}
+
+.cover__masthead > :last-child {
+  white-space: nowrap;
+}
+
+.cover__footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.cover__footer span {
+  text-align: right;
+}
+
+.cover__spread {
+  display: grid;
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(42px, 11vw, 62px);
+  padding-block: clamp(40px, 7vw, 96px);
+}
+
+.cover__intro {
+  text-align: center;
+}
+
+.cover__greeting {
+  margin: 0 0 10px;
+  font: italic clamp(21px, 2.8vw, 34px) / 1 var(--serif);
+  color: var(--lavender);
+}
+
+.cover__intro h1 {
+  margin: 0;
+  font: 400 clamp(84px, 14vw, 180px) / 0.9 var(--serif);
+  letter-spacing: -0.035em;
+}
+
+.cover__intro h1 > * {
+  --title-ink: var(--ink);
+  color: var(--title-ink);
+}
+
+.cover__intro h1 > em {
+  --title-ink: var(--lavender);
+}
+
+@keyframes title-shimmer {
+  from { background-position: 100% 50%; }
+  58%, to { background-position: 0% 50%; }
+}
+
+@supports (background-clip: text) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cover__intro h1 > * {
+      background-image: linear-gradient(
+        112deg,
+        var(--title-ink) 38%,
+        var(--gold-shadow) 42%,
+        var(--gold) 46%,
+        var(--gold-glow) 48%,
+        var(--gold-reflection) 50% 51%,
+        var(--gold-glow) 53%,
+        var(--gold) 56%,
+        var(--gold-shadow) 60%,
+        var(--title-ink) 64%
+      );
+      background-size: 300% 100%;
+      background-position: 100% 50%;
+      background-clip: text;
+      color: transparent;
+      animation: title-shimmer 3600ms 150ms ease-in-out infinite;
+    }
+
+    .cover__intro h1 > em {
+      animation-delay: 320ms;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .cover__intro h1 > * {
+    animation: none;
+    background-image: none;
+    color: CanvasText;
+  }
+}
+
+.cover__description {
+  margin: 18px 0 0;
+  font-size: clamp(15px, 2vw, 19px);
+  color: var(--quiet-ink);
+  line-height: 1.5;
+}
+
+.mail {
+  position: relative;
+  width: min(100%, 480px);
+  text-align: center;
+}
+
+.mail__button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 20px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.mail__button::-webkit-details-marker {
+  display: none;
+}
+
+.mail__button:focus-visible {
+  outline: none;
+}
+
+.mail__button:focus-visible .mail__action {
+  outline: 2px solid var(--lavender);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.mail__art {
+  position: relative;
+  display: block;
+  width: 93%;
+  aspect-ratio: 1.53;
+  margin-top: 13%;
+  isolation: isolate;
+  transform: rotate(-6deg);
+  transition: transform 450ms ease;
+}
+
+.mail__back,
+.mail__letter,
+.mail__front,
+.mail__flap {
+  position: absolute;
+  border-radius: 5px;
+}
+
+.mail__back {
+  inset: 0;
+  background: var(--envelope-back);
+  box-shadow: 0 20px 38px -22px color-mix(in srgb, var(--shaded-plum) 52%, transparent);
+}
+
+.mail__letter {
+  inset: 5% 10% 10%;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 9% 5% 5%;
+  background: var(--letter);
+  color: var(--letter-ink);
+  font-size: clamp(9px, 1.6vw, 14px);
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--shaded-plum) 20%, transparent);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mail__letter em {
+  font: italic clamp(22px, 3.4vw, 38px) / 0.95 var(--serif);
+  letter-spacing: normal;
+}
+
+.mail__front {
+  inset: 0;
+  background:
+    linear-gradient(32deg, var(--envelope-mid) 49.7%, transparent 50%) left / 51% 100% no-repeat,
+    linear-gradient(-32deg, var(--envelope-mid) 49.7%, transparent 50%) right / 51% 100% no-repeat,
+    linear-gradient(150deg, var(--envelope-dark), var(--envelope-mid));
+}
+
+.mail__flap {
+  inset: 0;
+  background: linear-gradient(var(--envelope-light), var(--envelope-mid));
+  clip-path: polygon(0 0, 100% 0, 51% 61%, 49% 61%);
+  transform-origin: top;
+  transition: opacity 250ms ease, transform 420ms ease;
+}
+
+.mail__seal {
+  position: absolute;
+  inset: 54% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 8vw, 62px);
+  aspect-ratio: 1;
+  border: 2px solid var(--seal-rim);
+  border-radius: 46% 54% 53% 47%;
+  background: var(--seal);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shaded-plum) 40%, transparent);
+  transform: translate(-50%, -50%) rotate(7deg);
+  transition: opacity 200ms ease, transform 450ms ease;
+}
+
+.mail__seal img {
+  width: 70%;
+  height: auto;
+}
+
+.mail__stamp {
+  position: absolute;
+  inset: 8% 6% auto auto;
+  padding: 5px;
+  border: 1px dashed currentColor;
+  color: var(--stamp);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(8deg);
+  transition: opacity 200ms ease;
+}
+
+.mail__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--lavender);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.mail__arrow {
+  font-size: 1.15rem;
+}
+
+.mail__close-label,
+.mail[open] .mail__open-label {
+  display: none;
+}
+
+.mail[open] .mail__close-label {
+  display: inline;
+}
+
+.mail[open] .mail__art {
+  transform: rotate(-3deg);
+}
+
+.mail[open] .mail__letter {
+  transform: translateY(-49%);
+}
+
+.mail[open] .mail__front {
+  clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
+}
+
+.mail[open] :is(.mail__flap, .mail__seal, .mail__stamp) {
+  opacity: 0;
+}
+
+.mail[open] .mail__flap {
+  transform: scaleY(0);
+}
+
+.mail__note {
+  position: absolute;
+  inset: 100% 0 auto;
+  margin: 1px 0 0;
+  color: var(--quiet-ink);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mail:not([open]) .mail__button:hover .mail__art {
+    transform: translateY(-10px) rotate(-2deg);
+  }
+
+  .mail:not([open]) .mail__button:hover .mail__seal {
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1.08);
+  }
+}
+
+@media (min-width: 760px) {
+  .cover__spread {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(42px, 6vw, 90px);
+  }
+
+  .cover__intro {
+    width: 100%;
+    text-align: left;
+  }
+
+  .cover__intro h1 {
+    font-size: clamp(76px, 12vw, 180px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mail__art,
+  .mail__letter,
+  .mail__flap,
+  .mail__seal,
+  .mail__stamp {
+    transition: none;
+  }
+}
