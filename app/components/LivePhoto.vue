@@ -10,7 +10,10 @@ const frame = useTemplateRef<HTMLElement>('frame')
 const video = useTemplateRef<HTMLVideoElement>('video')
 const source = ref<string>()
 const playing = ref(false)
+// Within about two screens: fetch the still and start buffering the clip, so it is ready on arrival.
+const near = ref(false)
 let observer: IntersectionObserver | undefined
+let nearby: IntersectionObserver | undefined
 
 function onVisible(visible: boolean) {
   const player = video.value
@@ -27,11 +30,22 @@ function onVisible(visible: boolean) {
 onMounted(() => {
   if (!frame.value || matchMedia('(prefers-reduced-motion: reduce)').matches)
     return
+  nearby = new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting)
+      return
+    near.value = true
+    source.value ??= props.clip.src
+    nearby?.disconnect()
+  }, { rootMargin: '200% 0px' })
+  nearby.observe(frame.value)
   observer = new IntersectionObserver(([entry]) => onVisible(!!entry?.isIntersecting), { threshold: 0.5 })
   observer.observe(frame.value)
 })
 
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  nearby?.disconnect()
+})
 </script>
 
 <template>
@@ -43,7 +57,7 @@ onBeforeUnmount(() => observer?.disconnect())
       :height="clip.poster.height"
       :alt="clip.poster.alt"
       :sizes="sizes"
-      loading="lazy"
+      :loading="near ? 'eager' : 'lazy'"
       decoding="async"
       draggable="false"
     >
@@ -56,7 +70,7 @@ onBeforeUnmount(() => observer?.disconnect())
       muted
       loop
       playsinline
-      preload="none"
+      :preload="near ? 'auto' : 'none'"
       disablepictureinpicture
       disableremoteplayback
       aria-hidden="true"

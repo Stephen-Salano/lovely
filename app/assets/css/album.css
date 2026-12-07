@@ -128,15 +128,13 @@
 .motion-ok [data-reveal] {
   transition:
     opacity 900ms var(--ease-out),
-    transform 1100ms var(--ease-out),
-    filter 900ms var(--ease-out);
+    transform 1100ms var(--ease-out);
   transition-delay: calc(var(--i, 0) * 90ms);
 }
 
 .motion-ok [data-reveal]:not(.is-in) {
   opacity: 0;
   transform: translateY(28px);
-  filter: blur(6px);
 }
 
 .album__progress {
@@ -180,7 +178,6 @@
       width: var(--size);
       height: var(--size);
       pointer-events: none;
-      filter: drop-shadow(0 2px 3px #0003);
       animation: daisy-ride linear both;
       animation-timeline: scroll(root);
     }
@@ -247,27 +244,11 @@
   transition-delay: calc(var(--w, 0) * 30ms);
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .motion-ok .ink__line[data-reveal]:not(.is-in) {
-      opacity: 1;
-      transform: none;
-      filter: none;
-    }
-
-    .motion-ok .ink__word {
-      animation: ink-in linear both;
-      animation-timeline: view();
-      animation-range: entry 70% cover 42%;
-      transition: none;
-    }
-
-    .motion-ok .pen {
-      animation: pen-draw linear both;
-      animation-timeline: view();
-      animation-range: cover 30% cover 50%;
-    }
-  }
+/* Lines stay in place, readable in gray; their words deepen to ink one after another as
+   each line comes into view (a one-off transition, so scrolling itself costs nothing). */
+.motion-ok .ink__line[data-reveal]:not(.is-in) {
+  opacity: 1;
+  transform: none;
 }
 
 @keyframes ink-in {
@@ -1085,8 +1066,10 @@
   transition: transform 600ms var(--ease-spring);
 }
 
-.calendar-page__big-day:hover .calendar-page__tassel {
-  transform: rotate(18deg);
+@media (hover: hover) {
+  .calendar-page__big-day:hover .calendar-page__tassel {
+    transform: rotate(18deg);
+  }
 }
 
 /* ---------- 06 Reflections ---------- */
@@ -1251,14 +1234,15 @@
   }
 }
 
+/* Transform and opacity only: these run on the compositor, with no layout or repaint per frame. */
 @keyframes script-bloom {
-  from { opacity: 0; transform: scale(0.82) rotate(-4deg); filter: blur(12px); clip-path: inset(0 100% 0 0); }
-  to { opacity: 1; transform: none; filter: none; clip-path: inset(0 -10% 0 0); }
+  from { opacity: 0; transform: scale(0.82) rotate(-4deg) translateX(-6%); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes tracking-in {
-  from { letter-spacing: 0.2em; opacity: 0; }
-  to { letter-spacing: -0.045em; opacity: 1; }
+  from { opacity: 0; transform: scaleX(1.22); }
+  to { opacity: 1; transform: none; }
 }
 
 .interlude__petals .daisy-mark {
@@ -1542,9 +1526,11 @@
   .her-world__hint-touch { display: inline; }
 }
 
-.keepsake:hover {
-  rotate: calc(var(--r, 0deg) * -1 + 3deg);
-  scale: 1.06;
+@media (hover: hover) {
+  .keepsake:hover {
+    rotate: calc(var(--r, 0deg) * -1 + 3deg);
+    scale: 1.06;
+  }
 }
 
 .keepsake.is-wiggling {
@@ -1725,23 +1711,35 @@
 /* ---------- 10 Ten things ---------- */
 
 .ten-things__stripes {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   min-height: min(110svh, 1000px);
   padding: 60px 20px;
-  background:
-    repeating-linear-gradient(-58deg, var(--a-lilac) 0 16px, var(--a-cream) 16px 34px);
-  background-size: 200% 200%;
+  overflow: clip;
+}
+
+.ten-things__stripes::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  /* A little wider than the section, so sliding by one stripe period loops seamlessly. */
+  inset: 0 0 0 -60px;
+  background: repeating-linear-gradient(-58deg, var(--a-lilac) 0 16px, var(--a-cream) 16px 34px);
+  backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ten-things__stripes {
-    animation: stripes-drift 30s linear infinite;
+  .ten-things__stripes::before {
+    animation: stripes-drift 2.4s linear infinite;
   }
 }
 
 @keyframes stripes-drift {
-  to { background-position: 140px 0; }
+  from { translate: 0 0; }
+  /* The stripes repeat every 34px across their own direction: 34px / sin(58deg) horizontally. */
+  to { translate: calc(34px / sin(58deg)) 0; }
 }
 
 .postage-stamp {
@@ -1771,6 +1769,7 @@
 
 .motion-ok .postage-stamp[data-reveal] {
   transition-timing-function: var(--ease-spring);
+  filter: drop-shadow(0 20px 30px #3b1f4a40);
 }
 
 .postage-stamp__inner {
@@ -1934,10 +1933,12 @@ ol.ink--hand .ink__line::before {
   transition: transform 900ms var(--ease-out), filter 900ms var(--ease-out);
 }
 
-.glance__tile:hover > img,
-.glance__tile:hover .live-photo {
-  transform: scale(1.05);
-  filter: saturate(1.12);
+@media (hover: hover) {
+  .glance__tile:hover > img,
+  .glance__tile:hover .live-photo {
+    transform: scale(1.05);
+    filter: saturate(1.12);
+  }
 }
 
 .glance__tile:active > img {
@@ -1955,13 +1956,14 @@ ol.ink--hand .ink__line::before {
   transition: transform 600ms var(--ease-out);
 }
 
-.glance__tile:hover .glance__note {
-  transform: translateY(-6px) rotate(-3deg);
+@media (hover: hover) {
+  .glance__tile:hover .glance__note {
+    transform: translateY(-6px) rotate(-3deg);
+  }
 }
 
 .motion-ok .glance__tile[data-reveal]:not(.is-in) {
   transform: scale(0.94);
-  filter: blur(4px);
 }
 
 .glance__script {
@@ -2007,12 +2009,11 @@ ol.ink--hand .ink__line::before {
   gap: 5px;
   padding: 4px 8px 4px 6px;
   border-radius: 999px;
-  background: #0000004d;
+  background: #00000073;
   color: #fff;
   font: 600 10px / 1 system-ui, sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  backdrop-filter: blur(6px);
   opacity: 0;
   transition: opacity 500ms ease;
 }
@@ -2120,9 +2121,11 @@ ol.ink--hand .ink__line::before {
 .motion-ok .grad-frame--left[data-reveal]:not(.is-in) { transform: translateX(-60px) rotate(-6deg); }
 .motion-ok .grad-frame--right[data-reveal]:not(.is-in) { transform: translateX(60px) rotate(6deg); }
 
-.grad-frame:hover {
-  rotate: 0deg;
-  transition: rotate 600ms var(--ease-spring);
+@media (hover: hover) {
+  .grad-frame:hover {
+    rotate: 0deg;
+    transition: rotate 600ms var(--ease-spring);
+  }
 }
 
 .grad-frame__reserved {
@@ -2273,9 +2276,11 @@ ol.ink--hand .ink__line::before {
 .grad-print--1 { rotate: -5deg; }
 .grad-print--2 { rotate: 4deg; translate: 0 24px; }
 
-.grad-print:hover {
-  rotate: 0deg;
-  translate: 0 -8px;
+@media (hover: hover) {
+  .grad-print:hover {
+    rotate: 0deg;
+    translate: 0 -8px;
+  }
 }
 
 .grad-print img {
@@ -2424,13 +2429,13 @@ ol.ink--hand .ink__line::before {
    It animates `translate`, so hover and reveal transforms keep working on top. */
 
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* Layered depth is for larger screens: on phones the many moving layers made scrolling stutter. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 760px) {
     .contents-page__title { --depth: 70px; }
     .contents-page__list { --depth: -30px; }
     .calendar-page__month { --depth: 40px; }
     .calendar-page__cap { --depth: 90px; }
     .reflections__essay > :last-child { --depth: 50px; }
-    .postage-stamp { --depth: 80px; }
     .notebook__sign { --depth: 40px; }
     .glance__head { --depth: 50px; }
     .graduates__title { --depth: 60px; }
@@ -2443,13 +2448,16 @@ ol.ink--hand .ink__line::before {
     .graduates__cap { --depth: 180px; }
 
     :is(.contents-page__title, .contents-page__list, .calendar-page__month, .calendar-page__cap,
-      .reflections__essay > :last-child, .postage-stamp, .notebook__sign, .glance__head,
+      .reflections__essay > :last-child, .notebook__sign, .glance__head,
       .graduates__title, .grad-frame, .grad-print:not(.grad-print--add), .graduates__cap) {
       animation: depth linear both;
       animation-timeline: view();
       animation-range: cover;
     }
 
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
     /* Photos slide inside their frames, like looking through a window. */
     .marquee-spread__photo img,
     .glance__tile > img,
@@ -2562,7 +2570,9 @@ html:has(.album) {
   transition: transform 300ms var(--ease-spring);
 }
 
-.album .day-invite__link:hover { transform: translateY(-2px) rotate(-1deg); }
+@media (hover: hover) {
+  .album .day-invite__link:hover { transform: translateY(-2px) rotate(-1deg); }
+}
 
 .day-invite__prints {
   position: relative;
@@ -2640,7 +2650,9 @@ html:has(.album) {
   from { opacity: 0; translate: 0 24px; scale: 0.94; }
 }
 
-.wish-note:hover { rotate: 0deg; translate: 0 -4px; }
+@media (hover: hover) {
+  .wish-note:hover { rotate: 0deg; translate: 0 -4px; }
+}
 .wish-note--wide { grid-column: span 2; }
 
 @media (max-width: 560px) {
