@@ -31,6 +31,7 @@ function guardMedia(event: Event) {
 <template>
   <main v-if="album" ref="root" class="album" @contextmenu="guardMedia" @dragstart="guardMedia">
     <div class="album__progress" aria-hidden="true" />
+    <span class="album__progress-daisy" aria-hidden="true"><DaisyMark /></span>
     <AlbumCover :slides="album.cover" />
     <AlbumEnvelope :photo="album.envelope" />
     <AlbumGreeting :photo="album.sunset" />
@@ -42,10 +43,13 @@ function guardMedia(event: Event) {
     <AlbumHerWorld :world="album.world" />
     <AlbumTenThings :things="album.tenThings" />
     <AlbumGlance :tiles="album.glance" />
-    <AlbumGraduates :graduates="album.graduates" />
+    <AlbumGraduates :graduates="album.graduates" :can-edit-family="album.viewer.role !== 'guest'" />
     <AlbumGalleryInvite />
     <AlbumWishes :viewer="album.viewer" />
     <AlbumFooter :ending="album.ending" :role="album.viewer.role" />
-    <AlbumWishSender v-if="album.viewer.role === 'guest'" :guest-name="album.viewer.name" />
+    <AlbumWishSender v-if="album.viewer.role !== 'recipient'" :guest-name="album.viewer.name" />
+    <AlbumConfetti />
+    <AlbumControlCenter v-if="album.viewer.role !== 'guest'" :role="album.viewer.role" />
+    <AlbumGreetingNote v-if="album.greeting" :paragraphs="album.greeting" :role="album.viewer.role" />
   </main>
 </template>

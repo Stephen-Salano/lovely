@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GuestDuration, GuestEntry } from '#shared/types/guests'
+import type { GuestDuration, GuestEntry, Viewer } from '#shared/types/guests'
 import { guestDurations } from '#shared/types/guests'
 import '@fontsource/inspiration/latin-400.css'
 import '@fontsource-variable/caveat/wght.css'
@@ -8,7 +8,10 @@ import '~/assets/css/studio.css'
 
 useSeoMeta({ title: 'Guests · For Daisy', robots: 'noindex, nofollow' })
 
-const { data: guests, error } = await useFetch<GuestEntry[]>('/api/guests', { default: () => [] })
+const [{ data: guests, error }, { data: viewer }] = await Promise.all([
+  useFetch<GuestEntry[]>('/api/guests', { default: () => [] }),
+  useFetch<Viewer>('/api/album/viewer', { key: 'viewer' }),
+])
 if (error.value)
   throw createError({ statusCode: 404, statusMessage: 'Page not found' })
 
@@ -120,5 +123,6 @@ async function revoke(guest: GuestEntry) {
       </li>
     </ul>
     <p v-else class="gallery__empty">No guests yet.</p>
+    <AlbumControlCenter v-if="viewer" :role="viewer.role" />
   </main>
 </template>

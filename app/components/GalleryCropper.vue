@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import type { Crop, CropAspect } from '~/composables/useUploadQueue'
 
-const props = defineProps<{ src: string, width: number, height: number, crop: Crop }>()
+const props = defineProps<{ src: string, width: number, height: number, crop: Crop, only?: CropAspect }>()
 const emit = defineEmits<{ save: [crop: Crop], cancel: [] }>()
 
-const aspects: { value: CropAspect, label: string }[] = [
+const aspects = ([
   { value: 'original', label: 'Whole photo' },
   { value: '4:5', label: 'Portrait' },
   { value: '1:1', label: 'Square' },
   { value: '16:9', label: 'Wide' },
-]
+] satisfies { value: CropAspect, label: string }[]).filter(aspect => !props.only || aspect.value === props.only)
 
-const draft = reactive<Crop>({ ...props.crop })
+const draft = reactive<Crop>({ ...props.crop, ...(props.only ? { aspect: props.only } : {}) })
 const frame = useTemplateRef<HTMLElement>('frame')
 const region = computed(() => cropRegion(props.width, props.height, draft))
 const frameAspect = computed(() => draft.aspect === 'original' ? props.width / props.height : aspectRatio[draft.aspect])
@@ -69,6 +69,7 @@ function choose(aspect: CropAspect) {
 
 <template>
   <div class="cropper">
+    <slot />
     <div class="cropper__stage">
       <div
         ref="frame"
@@ -89,7 +90,7 @@ function choose(aspect: CropAspect) {
       </div>
     </div>
 
-    <div class="cropper__aspects" role="radiogroup" aria-label="Shape">
+    <div v-if="aspects.length > 1" class="cropper__aspects" role="radiogroup" aria-label="Shape">
       <button
         v-for="aspect in aspects"
         :key="aspect.value"
@@ -108,7 +109,7 @@ function choose(aspect: CropAspect) {
 
     <div class="cropper__actions">
       <button type="button" class="studio-button studio-button--quiet" @click="emit('cancel')">Cancel</button>
-      <button type="button" class="studio-button" @click="emit('save', { ...draft })">Use this</button>
+      <button type="button" class="studio-button" @click="emit('save', { ...draft })"><slot name="confirm">Use this</slot></button>
     </div>
   </div>
 </template>

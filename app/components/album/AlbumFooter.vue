@@ -21,10 +21,11 @@ defineProps<{ ending: AlbumContent['ending'], role: AlbumRole }>()
     <p class="back-cover__mast">(My <DaisyMark />Daisy) E-MAGAZINE · The Graduation Issue</p>
     <nav class="back-cover__links" aria-label="Album">
       <a href="#top">Back to the cover ↑</a>
-      <NuxtLink to="/gallery">Graduation Day photos</NuxtLink>
-      <NuxtLink v-if="role !== 'guest'" to="/guests">Guests</NuxtLink>
-      <NuxtLink v-if="role === 'owner'" to="/manage">Add or replace Daisy’s photo</NuxtLink>
-      <form action="/auth/sign-out" method="post"><button type="submit">Sign out</button></form>
+      <!-- Stephen and Daisy have all of this in the control center. -->
+      <template v-if="role === 'guest'">
+        <NuxtLink to="/gallery">Graduation Day photos</NuxtLink>
+        <form action="/auth/sign-out" method="post"><button type="submit">Sign out</button></form>
+      </template>
     </nav>
   </footer>
 </template>

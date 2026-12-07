@@ -88,9 +88,9 @@ export async function readLimitedBody(event: H3Event, maxBytes: number, tooLarge
   return Buffer.concat(pieces, length)
 }
 
-/** A small JSON form body (wishes, guests), capped at 16 KB. */
-export async function readSmallJson(event: H3Event): Promise<unknown> {
-  const raw = await readLimitedBody(event, 16_384)
+/** A small JSON form body (wishes, guests), capped at 16 KB unless the caller allows more. */
+export async function readSmallJson(event: H3Event, maxBytes = 16_384): Promise<unknown> {
+  const raw = await readLimitedBody(event, maxBytes)
   try {
     return JSON.parse(raw.toString('utf8'))
   }

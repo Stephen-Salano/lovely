@@ -7,13 +7,14 @@ import '~/assets/css/studio.css'
 
 useSeoMeta({ title: 'Graduation Day · For Daisy', robots: 'noindex, nofollow' })
 
-const [{ data: gallery, error }, { data: me }] = await Promise.all([
-  useFetch<GalleryList>('/api/gallery', { key: 'gallery' }),
+const [{ data: gallery, error, refresh }, { data: me }] = await Promise.all([
+  useFetch<GalleryList>('/api/gallery', { key: 'gallery', dedupe: 'defer' }),
   useFetch<Viewer>('/api/album/viewer', { key: 'viewer' }),
 ])
 if (error.value)
   throw createError({ statusCode: error.value.statusCode || 500, statusMessage: 'The gallery could not be opened' })
 
+useLiveRefresh(refresh)
 const viewer = computed<Viewer>(() => me.value ?? { role: 'guest', name: '' })
 const name = useSenderName(() => viewer.value.name)
 const picker = useTemplateRef<HTMLInputElement>('picker')
@@ -78,7 +79,11 @@ function drop(event: DragEvent) {
     queue.add(event.dataTransfer.files)
 }
 
+const nameNote = computed(() => limitNote(visibleLength(name.value.trim()), 60, 'name'))
+
 function share() {
+  if (nameNote.value.tone === 'over')
+    return
   if (!name.value.trim()) {
     nameMissing.value = true
     return
@@ -205,6 +210,7 @@ function guardMedia(event: Event) {
               <input v-model="name" autocomplete="name" placeholder="So Daisy knows who shared them" :aria-invalid="nameMissing" @input="nameMissing = false">
             </label>
             <p v-if="nameMissing" class="uploader__problem" role="alert">Add your name first, so Daisy knows who shared them.</p>
+            <p v-else-if="nameNote.text" class="uploader__problem" aria-live="polite">{{ nameNote.text }}</p>
             <button type="button" class="studio-button" @click="share">
               Share {{ queue.ready.value.length }} photo{{ queue.ready.value.length === 1 ? '' : 's' }} with Daisy
             </button>
@@ -225,16 +231,18 @@ function guardMedia(event: Event) {
         </button>
       </div>
 
-      <ul v-if="shown.length" class="bento">
-        <li v-for="(photo, index) in shown" :key="photo.id" class="bento__tile" :class="`bento__tile--${shape(photo, index)}`">
+      <TransitionGroup v-if="shown.length" tag="ul" name="poof" class="bento">
+        <li v-for="(photo, index) in shown" :key="photo.id" class="bento__tile" :class="`bento__tile--${shape(photo, index)}`" :style="{ '--tilt': `${[-1.6, 1.2, -0.6, 1.8, -1.1, 0.7][index % 6]}deg` }">
           <button type="button" class="bento__open" :aria-label="`Open photo shared by ${photo.name}`" @click="view(photo)">
             <img :src="photo.src" :srcset="photo.srcset" sizes="(min-width: 900px) 33vw, 50vw" :width="photo.width" :height="photo.height" alt="" loading="lazy" decoding="async" draggable="false">
           </button>
-          <span class="bento__by">by {{ photo.name }}</span>
+          <span class="bento__by">{{ photo.name }}</span>
         </li>
-      </ul>
+      </TransitionGroup>
       <p v-else class="gallery__empty">No photos yet. Be the first to share one from the big day. 🎓</p>
     </section>
+
+    <AlbumControlCenter v-if="viewer.role !== 'guest'" :role="viewer.role" />
 
     <dialog ref="editor" class="studio-dialog" aria-label="Crop the photo" @close="closeEditor">
       <GalleryCropper

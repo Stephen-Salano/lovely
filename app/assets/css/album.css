@@ -163,6 +163,43 @@
   to { transform: scaleX(1); }
 }
 
+/* A little daisy rides the tip of the reading bar and rolls as she scrolls (only while she scrolls). */
+.album__progress-daisy {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .album__progress-daisy {
+      --size: 22px;
+      position: fixed;
+      z-index: 51;
+      top: 1px;
+      left: calc(var(--size) / -2);
+      display: block;
+      width: var(--size);
+      height: var(--size);
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px #0003);
+      animation: daisy-ride linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .album__progress-daisy .daisy-mark {
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      transition: none;
+    }
+  }
+}
+
+@keyframes daisy-ride {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: calc(100vw - var(--size) / 2) 0; rotate: 2880deg; }
+}
+
 /* ---------- The daisy that follows her name ---------- */
 
 .daisy-mark {
@@ -1328,7 +1365,7 @@
 .kiss-burst {
   position: absolute;
   z-index: 3;
-  width: clamp(34px, 4vw, 54px);
+  width: clamp(52px, 7vw, 84px);
   translate: -50% -50%;
   pointer-events: none;
   animation: burst 1300ms var(--ease-out) var(--delay) both;
@@ -1338,7 +1375,49 @@
   display: block;
   width: 100%;
   fill: var(--a-pen);
-  filter: drop-shadow(0 4px 8px #0004);
+  stroke: #fff;
+  stroke-width: 1.6;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 10px #fff9) drop-shadow(0 6px 10px #0005);
+}
+
+/* The big kiss in the middle: lands, holds a beat, then floats away. */
+.kiss-burst--mwah {
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  width: auto;
+  /* Sits above the finger, not under it. */
+  translate: -50% calc(-100% - 56px);
+  animation: mwah 2000ms var(--ease-spring) both;
+}
+
+.kiss-burst__lips {
+  font-size: clamp(110px, 26vw, 220px);
+  line-height: 1;
+  filter: drop-shadow(0 0 24px #fffc) drop-shadow(0 12px 18px #0005);
+}
+
+.kiss-burst__word {
+  order: -1;
+  margin-bottom: -0.3em;
+  position: relative;
+  z-index: 1;
+  padding: 2px 16px 4px;
+  border-radius: 999px;
+  background: #fffaf3f2;
+  color: var(--a-pen);
+  font: 700 clamp(28px, 5vw, 44px) / 1 var(--hand);
+  rotate: -6deg;
+  box-shadow: 0 8px 20px #0003;
+}
+
+@keyframes mwah {
+  0% { opacity: 0; transform: scale(0.2) rotate(-18deg); }
+  18% { opacity: 1; transform: scale(1.12) rotate(6deg); }
+  30% { transform: scale(1) rotate(0deg); }
+  70% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.9) translateY(-90px); }
 }
 
 .kiss-burst--kiss svg {
@@ -1352,7 +1431,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kiss-burst { animation: fade-out 1300ms ease both; }
+  .kiss-burst,
+  .kiss-burst--mwah { animation: fade-out 1800ms ease both; }
 }
 
 @keyframes fade-out {
@@ -1749,7 +1829,8 @@
   counter-increment: thing;
 }
 
-.ink--hand .ink__line::before {
+/* Numbers belong to the Ten Things list only, not to handwritten notes. */
+ol.ink--hand .ink__line::before {
   content: counter(thing) '.';
   position: absolute;
   right: calc(100% + 0.7em);
@@ -1773,8 +1854,11 @@
   transition: clip-path 1500ms cubic-bezier(0.45, 0.05, 0.3, 1);
 }
 
+/* Once a line is in, it writes itself, then the clip lifts so translation bubbles are never cut off. */
 .motion-ok .ink--hand .is-in .ink__body {
-  clip-path: inset(-0.4em -1em -0.4em -0.2em);
+  clip-path: none;
+  transition: none;
+  animation: note-write 1500ms cubic-bezier(0.45, 0.05, 0.3, 1) backwards;
 }
 
 .notebook__sign {
@@ -2083,6 +2167,101 @@
   gap: clamp(14px, 4vw, 60px);
 }
 
+/* With Daisy's prints too: Stephen's people under his frame, hers under hers. */
+.graduates__family--both {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(980px, 100%);
+}
+
+.graduates__side {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(10px, 3vw, 40px);
+}
+
+.graduates__family--both .grad-print { width: clamp(118px, 17vw, 210px); }
+
+@media (max-width: 559px) {
+  /* Two prints per side overlap a little, like prints dropped on a table. */
+  .graduates__family--both .graduates__side { flex-wrap: nowrap; gap: 0; }
+  .graduates__family--both .grad-print { width: 48%; }
+  .graduates__family--both .grad-print + .grad-print { margin-left: -6%; }
+  .graduates__family--both .grad-print figcaption { font-size: 17px; }
+}
+
+.grad-print--3 { rotate: 3deg; translate: 0 18px; }
+.grad-print--4 { rotate: -4deg; }
+
+.daisy-prints { position: relative; }
+
+.grad-print { position: relative; }
+
+.grad-print--add {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  aspect-ratio: 4 / 5.6;
+  padding: 12px;
+  border: 2px dashed color-mix(in oklab, var(--a-violet) 60%, transparent);
+  background: color-mix(in oklab, #fffdf8 70%, transparent);
+  color: #3b2a45;
+  box-shadow: none;
+  rotate: 2deg;
+  cursor: pointer;
+}
+
+.grad-print--add:hover,
+.grad-print--add:focus-visible {
+  border-color: var(--a-pen);
+  rotate: 0deg;
+}
+
+.grad-print--add:focus-visible { outline: 2px solid var(--a-pen); outline-offset: 4px; }
+
+.grad-print__plus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--a-pen);
+  color: #fff;
+  font: 400 28px / 1 var(--sans);
+}
+
+.grad-print__hint {
+  font: 600 clamp(17px, 1.8vw, 22px) / 1.1 var(--hand);
+  text-align: center;
+}
+
+.grad-print__remove {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #1f1726;
+  color: #fff;
+  font: 400 20px / 1 var(--sans);
+  box-shadow: 0 6px 14px -6px #0009;
+  cursor: pointer;
+}
+
+.grad-print__remove:focus-visible { outline: 2px solid var(--a-pen); outline-offset: 2px; }
+
+.grad-print__problem {
+  flex-basis: 100%;
+  color: var(--a-pen);
+  font: 600 0.9rem / 1.4 var(--sans);
+  text-align: center;
+}
+
 .grad-print {
   width: clamp(130px, 18vw, 230px);
   padding: 8px 8px 0;
@@ -2259,11 +2438,13 @@
     .grad-frame--right { --depth: 70px; }
     .grad-print--1 { --depth: 110px; }
     .grad-print--2 { --depth: 160px; }
+    .grad-print--3 { --depth: 130px; }
+    .grad-print--4 { --depth: 170px; }
     .graduates__cap { --depth: 180px; }
 
     :is(.contents-page__title, .contents-page__list, .calendar-page__month, .calendar-page__cap,
       .reflections__essay > :last-child, .postage-stamp, .notebook__sign, .glance__head,
-      .graduates__title, .grad-frame, .grad-print, .graduates__cap) {
+      .graduates__title, .grad-frame, .grad-print:not(.grad-print--add), .graduates__cap) {
       animation: depth linear both;
       animation-timeline: view();
       animation-range: cover;
@@ -2567,9 +2748,11 @@ html:has(.album) {
   height: 44px;
 }
 
-.wish-sender__ring svg {
+.wish-sender__progress {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   rotate: -90deg;
 }
 
@@ -2595,6 +2778,8 @@ html:has(.album) {
 .wish-sender__ring .daisy-mark {
   width: 26px;
   height: 26px;
+  margin: 0;
+  vertical-align: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2691,22 +2876,23 @@ html:has(.album) {
 .wish-card__field textarea[aria-invalid='true'] { border-color: var(--a-pen); }
 
 .wish-card__tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
   gap: 8px;
 }
 
+/* One even row of eight, whatever the card's width. */
 .wish-card__emoji {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
 }
 
 .wish-card__emoji button {
-  width: 40px;
-  height: 40px;
+  width: 100%;
+  max-width: 48px;
+  aspect-ratio: 1;
+  justify-self: center;
+  padding: 0;
   border: 0;
   border-radius: 12px;
   background: color-mix(in oklab, var(--a-paper) 70%, transparent);
@@ -2719,7 +2905,10 @@ html:has(.album) {
 .wish-card__emoji button:hover { transform: translateY(-2px) scale(1.12); background: var(--a-paper); }
 .wish-card__emoji button:active { transform: scale(0.9); }
 
+.wish-card__emoji button:disabled { opacity: 0.6; cursor: default; transform: none; }
+
 .wish-card__count {
+  justify-self: end;
   color: var(--a-soft-ink);
   font: 600 0.8rem / 1 var(--sans);
   font-variant-numeric: tabular-nums;
@@ -2793,4 +2982,502 @@ html:has(.album) {
 
 @media (prefers-reduced-motion: no-preference) {
   .wish-card__envelope { animation: wish-card-in 700ms var(--ease-spring) both; }
+}
+
+/* ---------- Poof: new wishes and photos arrive with a little puff ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .poof-enter-active { animation: poof-in 700ms var(--ease-spring) both !important; }
+  .poof-leave-active { animation: poof-out 260ms ease-in both !important; }
+
+  /* A ring of tiny sparkles bursting outward (only where the card does not clip it). */
+  .wish-note.poof-enter-active::after,
+  .day-invite__prints li.poof-enter-active::after {
+    content: '';
+    position: absolute;
+    inset: -18%;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 4%, var(--a-pen-soft) 0 5px, transparent 6px),
+      radial-gradient(circle at 92% 24%, var(--a-violet) 0 4px, transparent 5px),
+      radial-gradient(circle at 96% 72%, #f4b938 0 5px, transparent 6px),
+      radial-gradient(circle at 50% 98%, var(--a-pen-soft) 0 4px, transparent 5px),
+      radial-gradient(circle at 6% 74%, var(--a-violet) 0 5px, transparent 6px),
+      radial-gradient(circle at 8% 22%, #f4b938 0 4px, transparent 5px);
+    animation: puff 750ms var(--ease-out) both;
+  }
+}
+
+@keyframes poof-in {
+  0% { opacity: 0; scale: 0.4; filter: blur(10px); }
+  55% { opacity: 1; scale: 1.08; filter: blur(0); }
+  100% { opacity: 1; scale: 1; filter: blur(0); }
+}
+
+@keyframes poof-out {
+  to { opacity: 0; scale: 0.6; filter: blur(8px); }
+}
+
+@keyframes puff {
+  0% { opacity: 0; scale: 0.5; }
+  30% { opacity: 1; }
+  100% { opacity: 0; scale: 1.25; }
+}
+
+/* ---------- Witty length notes ---------- */
+
+.wish-card__witty {
+  display: block;
+  color: var(--a-pen);
+  font: 600 1.15rem / 1.2 var(--hand);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.wish-card__count {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+}
+
+.wish-card__count.is-near { color: var(--a-violet); }
+.wish-card__count.is-near .wish-card__witty { color: var(--a-violet); }
+.wish-card__count.is-over { color: var(--a-pen); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wish-card__witty { animation: witty-in 360ms var(--ease-spring) both; }
+}
+
+/* The over-the-limit note: a pen-pink bubble right under the message, pointing at it. */
+.wish-card__bubble {
+  position: relative;
+  justify-self: start;
+  max-width: 100%;
+  margin: 2px 0 2px;
+  padding: 8px 14px 9px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--a-violet) 14%, var(--a-paper));
+  color: var(--a-violet);
+  font: 700 clamp(19px, 4.6vw, 22px) / 1.2 var(--hand);
+  rotate: -1deg;
+}
+
+.wish-card__bubble::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  bottom: 100%;
+  border: 8px solid transparent;
+  border-bottom-color: color-mix(in oklab, var(--a-violet) 14%, var(--a-paper));
+}
+
+.wish-card__bubble.is-over {
+  background: var(--a-pen);
+  color: #fff;
+  box-shadow: 0 8px 18px color-mix(in oklab, var(--a-pen) 35%, transparent);
+}
+
+.wish-card__bubble.is-over::before { border-bottom-color: var(--a-pen); }
+
+@media (prefers-color-scheme: dark) {
+  .wish-card__bubble.is-over { color: #2a1a33; }
+}
+
+.wish-card textarea[aria-invalid='true'] {
+  border-color: var(--a-pen);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--a-pen) 25%, transparent);
+}
+
+.wish-card__count.is-over {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--a-pen);
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .wish-card__count.is-over { color: #2a1a33; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wish-note-pop-enter-active { animation: witty-in 380ms var(--ease-spring) both; }
+  .wish-note-pop-leave-active { display: none; }
+  .wish-card__bubble.is-over { animation: witty-in 380ms var(--ease-spring) both, wiggle 420ms ease 380ms; }
+  .wish-card textarea[aria-invalid='true'] { animation: wiggle 360ms ease; }
+}
+
+@keyframes wiggle {
+  20% { translate: -5px 0; }
+  45% { translate: 4px 0; }
+  70% { translate: -2px 0; }
+}
+
+@keyframes witty-in {
+  from { opacity: 0; translate: 0 6px; rotate: -2deg; }
+}
+
+/* ---------- Stephen's greeting note, before the magazine ---------- */
+
+html.greeting-is-open { overflow: hidden; }
+
+.greeting-note {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(90% 60% at 15% 10%, color-mix(in oklab, var(--a-blush) 80%, transparent), transparent 70%),
+    radial-gradient(80% 60% at 90% 90%, color-mix(in oklab, var(--a-lilac) 85%, transparent), transparent 70%),
+    color-mix(in oklab, var(--a-lavender) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
+.greeting-note__paper {
+  position: relative;
+  width: min(560px, 100%);
+  padding: clamp(30px, 6vw, 52px) clamp(24px, 6vw, 50px) clamp(26px, 5vw, 40px);
+  border-radius: 6px 26px 10px 22px;
+  background:
+    linear-gradient(to right, transparent calc(clamp(24px, 6vw, 50px) - 12px), var(--a-notebook-margin) 0 calc(clamp(24px, 6vw, 50px) - 11px), transparent 0),
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.5em - 1px), var(--a-notebook-rule) 0 1.5em) 0 4.4em / 100% calc(100% - 7em) no-repeat,
+    var(--a-notebook);
+  color: var(--a-ink);
+  box-shadow: 0 40px 90px -30px #2b1735b3, 0 2px 6px #2b173526;
+  rotate: -1deg;
+  font-size: clamp(22px, 4.6vw, 28px);
+}
+
+.greeting-note__stamp {
+  position: absolute;
+  top: -22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--a-paper);
+  box-shadow: 0 10px 24px -10px #2b173599;
+  rotate: 12deg;
+}
+
+.greeting-note__stamp .daisy-mark { width: 40px; height: 40px; margin: 0; }
+
+.greeting-note__kicker {
+  margin-bottom: 0.8em !important;
+  color: var(--a-pen);
+  font: 600 0.72rem / 1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.greeting-note__ink { display: grid; gap: 0.45em; line-height: 1.5; }
+
+/* The note is read in place, not scrolled past: show it fully inked, line by line. */
+.greeting-note .ink__word { --ink-mix: 100% !important; animation: none !important; }
+.greeting-note [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+.greeting-note .pen { --draw: 1; }
+
+/* Fully written by default (reduced motion, or a note opened from the menu)... */
+.album .greeting-note .ink--hand .ink__body { clip-path: none; transition: none; }
+
+/* ...and, with motion, each line writes itself left to right, one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .album .greeting-note .ink--hand .ink__body { animation: note-write 1100ms cubic-bezier(0.45, 0.05, 0.3, 1) backwards; }
+  .greeting-note .ink__line:nth-child(1) .ink__body { animation-delay: 350ms; }
+  .greeting-note .ink__line:nth-child(2) .ink__body { animation-delay: 900ms; }
+  .greeting-note .ink__line:nth-child(3) .ink__body { animation-delay: 1700ms; }
+  .greeting-note .ink__line:nth-child(4) .ink__body { animation-delay: 2300ms; }
+  .greeting-note .ink__line:nth-child(n + 5) .ink__body { animation-delay: 2700ms; }
+  .greeting-note .pen { animation: pen-draw 900ms var(--ease-out) 1.9s both !important; animation-timeline: auto !important; }
+  .greeting-note__open { animation: note-line 700ms var(--ease-spring) 3s both; }
+}
+
+@keyframes note-write {
+  from { clip-path: inset(-0.4em 100% -0.4em -0.2em); }
+  to { clip-path: inset(-0.4em -1em -0.4em -0.2em); }
+}
+
+@keyframes note-line {
+  from { opacity: 0; translate: 0 10px; filter: blur(4px); }
+}
+
+.greeting-note__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  margin-top: 1.2em;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--a-ink);
+  color: var(--a-paper);
+  font: 650 1rem / 1 var(--sans);
+  cursor: pointer;
+  transition: transform 300ms var(--ease-spring);
+}
+
+.greeting-note__open:hover { transform: translateY(-2px) rotate(-1deg); }
+.greeting-note__open:focus-visible { outline: 2px solid var(--a-pen); outline-offset: 3px; }
+
+.greeting-note-enter-active,
+.greeting-note-leave-active { transition: opacity 500ms ease; }
+.greeting-note-enter-active .greeting-note__paper { transition: transform 900ms var(--ease-spring), opacity 500ms ease; }
+.greeting-note-leave-active .greeting-note__paper { transition: transform 600ms var(--ease-out), opacity 400ms ease; }
+.greeting-note-enter-from,
+.greeting-note-leave-to { opacity: 0; }
+.greeting-note-enter-from .greeting-note__paper { opacity: 0; transform: translateY(50px) rotate(-5deg) scale(0.94); }
+.greeting-note-leave-to .greeting-note__paper { opacity: 0; transform: translateY(-60px) rotate(3deg) scale(1.03); }
+
+@media (prefers-reduced-motion: reduce) {
+  .greeting-note-enter-active,
+  .greeting-note-leave-active,
+  .greeting-note-enter-active .greeting-note__paper,
+  .greeting-note-leave-active .greeting-note__paper { transition: none; }
+}
+
+/* ---------- Control center for Stephen and Daisy ---------- */
+
+.control-center__toggle {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--a-paper);
+  color: var(--a-ink);
+  box-shadow: 0 14px 34px -12px #2b173599, 0 0 0 1px #2b17351a;
+  cursor: pointer;
+  transition: transform 300ms var(--ease-spring);
+}
+
+.control-center__toggle:hover { transform: translateY(-2px); }
+.control-center__toggle:focus-visible { outline: 2px solid var(--a-pen); outline-offset: 3px; }
+
+.control-center__bars { display: grid; gap: 4px; width: 20px; }
+
+.control-center__bars span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 350ms var(--ease-spring), opacity 200ms ease;
+}
+
+.control-center__toggle.is-open .control-center__bars span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.control-center__toggle.is-open .control-center__bars span:nth-child(2) { opacity: 0; }
+.control-center__toggle.is-open .control-center__bars span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.control-center__panel {
+  position: fixed;
+  inset: auto auto calc(max(16px, env(safe-area-inset-bottom)) + 68px) max(16px, env(safe-area-inset-left));
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100svh - 120px);
+  margin: 0;
+  padding: 16px 10px 10px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 24px;
+  background: var(--a-paper);
+  color: var(--a-ink);
+  box-shadow: 0 30px 70px -20px #2b1735a6, 0 0 0 1px #2b173514;
+  font-family: var(--sans);
+  opacity: 0;
+  transform: translateY(14px) scale(0.94);
+  transform-origin: bottom left;
+  transition: opacity 220ms ease, transform 380ms var(--ease-spring), overlay 380ms allow-discrete, display 380ms allow-discrete;
+}
+
+.control-center__panel:popover-open { opacity: 1; transform: none; }
+
+@starting-style {
+  .control-center__panel:popover-open { opacity: 0; transform: translateY(14px) scale(0.94); }
+}
+
+.control-center__hello {
+  padding: 0 12px 8px;
+  font: 600 1.5rem / 1 var(--hand) !important;
+}
+
+.control-center__panel ul { display: grid; gap: 2px; }
+
+.control-center__panel :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--a-ink);
+  font: 600 0.95rem / 1.2 var(--sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.control-center__panel :is(a, button):hover,
+.control-center__panel :is(a, button):focus-visible {
+  background: color-mix(in oklab, var(--a-lavender) 80%, transparent);
+  outline: none;
+}
+
+.control-center__icon { display: grid; place-items: center; width: 28px; font-size: 1.1rem; }
+
+.control-center__out {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in oklab, var(--a-ink) 12%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-center__panel { transition: none; }
+}
+
+/* ---------- Confetti when Daisy opens her magazine ---------- */
+
+.confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti__piece {
+  position: absolute;
+  top: -24px;
+  width: var(--size);
+  height: calc(var(--size) * 0.6);
+  border-radius: 2px;
+  background: var(--color);
+  animation: confetti-fall 3s cubic-bezier(0.25, 0.6, 0.45, 1) both;
+}
+
+.confetti__piece--ribbon {
+  width: calc(var(--size) * 0.45);
+  height: calc(var(--size) * 1.7);
+  border-radius: 999px;
+}
+
+.confetti__piece--daisy {
+  width: calc(var(--size) * 2);
+  height: calc(var(--size) * 2);
+  background: none;
+}
+
+.confetti__piece--daisy .daisy-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), 105vh) rotate(var(--spin)); }
+}
+
+/* ---------- Daisy's portrait develops like a polaroid, the first time ---------- */
+
+.grad-frame__mat { position: relative; }
+
+.grad-frame__mat.is-waiting img {
+  filter: brightness(1.9) contrast(0.35) saturate(0) blur(3px);
+  opacity: 0.85;
+}
+
+.grad-frame__mat.is-developing img {
+  animation: develop 4.2s cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+
+@keyframes develop {
+  0% { filter: brightness(1.9) contrast(0.35) saturate(0) sepia(0) blur(3px); opacity: 0.85; }
+  35% { filter: brightness(1.35) contrast(0.6) saturate(0.4) sepia(0.5) blur(1.5px); opacity: 1; }
+  75% { filter: brightness(1.05) contrast(0.92) saturate(0.9) sepia(0.15) blur(0); }
+  100% { filter: none; opacity: 1; }
+}
+
+.grad-frame__fresh {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -14px;
+  padding: 5px 14px 6px;
+  border-radius: 999px;
+  background: var(--a-pen);
+  color: #fff;
+  font: 700 clamp(15px, 1.6vw, 19px) / 1 var(--hand);
+  white-space: nowrap;
+  translate: -50% 0;
+  box-shadow: 0 8px 18px #0003;
+  animation: fresh-sticker 5.5s var(--ease-spring) both;
+}
+
+@keyframes fresh-sticker {
+  0% { opacity: 0; scale: 0.4; rotate: -14deg; }
+  10% { opacity: 1; scale: 1.08; rotate: -4deg; }
+  16%, 82% { opacity: 1; scale: 1; rotate: -4deg; }
+  100% { opacity: 0; scale: 0.9; rotate: -4deg; }
+}
+
+/* ---------- "New wishes" pill, when they land while you're elsewhere ---------- */
+
+.wish-nudge {
+  position: fixed;
+  z-index: 60;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #fffaf3;
+  color: #2a1f33;
+  font: 700 0.95rem / 1 var(--sans);
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px #e0468f, 0 12px 28px #2a1a3340;
+  cursor: pointer;
+}
+
+.wish-nudge__go {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e0468f;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.wish-nudge:focus-visible { outline: 3px solid #9a6fd0; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wish-nudge { animation: nudge-bob 2.4s ease-in-out 600ms infinite; }
+  .wish-nudge-enter-active { transition: opacity 300ms ease, translate 500ms var(--ease-spring); }
+  .wish-nudge-leave-active { transition: opacity 200ms ease, translate 250ms ease; }
+  .wish-nudge-enter-from,
+  .wish-nudge-leave-to { opacity: 0; translate: -50% -24px; }
+}
+
+@keyframes nudge-bob {
+  0%, 100% { translate: -50% 0; }
+  50% { translate: -50% 3px; }
 }
