@@ -14,6 +14,14 @@ export default defineNuxtConfig({
     albumOwnerEmail: '',
     albumRecipientEmail: '',
     privateDataDir: '.data',
+    // Mailtrap (or any SMTP) for guests' congratulations; leave empty to keep wishes on the wall only.
+    smtpHost: '',
+    smtpPort: 587,
+    smtpUser: '',
+    smtpPass: '',
+    mailFrom: '',
+    // Mailtrap's free plan sends 150 a day; stop a little short and keep wishes on the wall only.
+    mailDailyLimit: 140,
     session: {
       maxAge: 60 * 60 * 24 * 7,
       cookie: { secure: true, httpOnly: true, sameSite: 'lax' },

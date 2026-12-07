@@ -130,15 +130,26 @@ them in place. Curate near-duplicates instead of repeating every export.
 
 ## Where things stand
 
-- PR [#1](https://github.com/Stephen-Salano/lovely/pull/1) is merged into `main`
-  (`9ae98bb`). Its local and remote `chore/qr-launch` branches are gone. The
-  accepted scope of that PR was the public landing, illustrated preview, and
-  deployment scaffold.
-- The album milestone is on `feat/graduation-album`, opened as a PR for Stephen
-  to merge. Stephen reviewed and approved it in the browser: the Smart tulip
-  section sequence, cover cutouts and photo loop, Live Photo loops, ink-on-scroll
-  writing, parallax, movable keepsakes, and the reworked envelope and sign-in
-  motion on the landing. Guest access is the next milestone.
+- PR #1 (public landing, preview, deployment scaffold) and PR #2 (the album,
+  approved by Stephen in the browser) are merged into `main`.
+- The guest-access milestone is on `feat/guest-access`, reviewed by Stephen in
+  the browser, including a real Mailtrap Sandbox send:
+  - Unknown pages give a magazine-styled 404. `/manage` and the graduation-photo
+    API answer 404 to everyone but the owner; `/guests` answers 404 to guests.
+  - Stephen or Daisy invite guests on `/guests` (Google email, 24/48/168 hours),
+    extend or remove them. Roles are checked on every request, so removal is
+    immediate. Guests see the same album.
+  - Guests hold the daisy button to send Daisy a wish (name, up to 280 visible
+    characters, emoji row). Wishes show on the album's wall and are emailed to
+    Daisy through a persistent outbox: one send at a time 2.5 s apart, backoff
+    retries, a 24-hour cap (`NUXT_MAIL_DAILY_LIMIT`, default 140, under
+    Mailtrap's free 150/day), and no retries once Mailtrap reports a quota.
+  - `/gallery`: everyone signed in can share Graduation Day photos (shrunk to
+    2048 px in the browser, optional crop, one-at-a-time upload queue with
+    retries and idempotency keys; 30 per guest). Stephen and Daisy can moderate
+    and download all as a zip; guests cannot download.
+  - Stephen considered polaroid-style gallery tiles; the rounded bento tiles
+    were accepted as good enough.
 - The drafted copy (essay, letter, ten things) lives in
   `server/utils/album-copy.ts`, built from facts Stephen gave; he may still edit it.
 - Prepared media is in ignored `.data/media`; it must be restaged and recopied
@@ -200,9 +211,14 @@ them in place. Curate near-duplicates instead of repeating every export.
   directory so the cover title can sit behind the two of them). Copy the resulting `.data/media`
   directory to private server storage. Mount its parent at `/app/.data` in the
   container with write access for the container's `node` user. This is also
-  where the graduation upload persists.
+  where the graduation upload, guest list (`guests.json`), wishes, email outbox
+  and the Graduation Day gallery (`gallery/`) persist.
 - Set the runtime variables in `.env.example` via Coolify. Use a random secret
   of at least 32 characters for `NUXT_APP_SECRET` and the two approved Google
   addresses for the owner and recipient. Register
   `https://daisy.sirlano.com/auth/google` as the Google web client's redirect URI.
   Keep `NUXT_PUBLIC_ALBUM_OPEN` false until the photos and sign-in are ready.
+- Wish email uses Mailtrap live SMTP in production (`live.smtp.mailtrap.io`,
+  port 587, user `api`, the API token as password) and a `NUXT_MAIL_FROM` on
+  the verified sending domain. Local testing uses the Mailtrap Sandbox. Without
+  SMTP settings, wishes still appear on the wall.

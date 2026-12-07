@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
       params: { authorization_endpoint: { prompt: 'select_account' } },
     },
     async onSuccess(event, { user }) {
-      if (!user.sub || user.email_verified !== true || typeof user.email !== 'string' || !albumRoleForEmail(config, user.email))
+      if (!user.sub || user.email_verified !== true || typeof user.email !== 'string' || !await albumRoleForEmail(config, user.email))
         return sendRedirect(event, '/?gift=denied')
 
       await replaceUserSession(event, {

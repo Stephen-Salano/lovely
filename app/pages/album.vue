@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AlbumContent } from '#shared/types/album'
+import type { Viewer } from '#shared/types/guests'
 import '@fontsource/inspiration/latin-400.css'
 import '@fontsource/inter/latin-800.css'
 import '@fontsource-variable/caveat/wght.css'
@@ -8,7 +9,7 @@ import '~/assets/css/album.css'
 
 useSeoMeta({ title: 'My Daisy · The Graduation Issue', robots: 'noindex, nofollow' })
 
-const { data: album, error } = await useFetch<AlbumContent>('/api/album/content', {
+const { data: album, error } = await useFetch<AlbumContent & { viewer: Viewer }>('/api/album/content', {
   key: 'graduation-album',
 })
 if (error.value) {
@@ -42,6 +43,9 @@ function guardMedia(event: Event) {
     <AlbumTenThings :things="album.tenThings" />
     <AlbumGlance :tiles="album.glance" />
     <AlbumGraduates :graduates="album.graduates" />
-    <AlbumFooter :ending="album.ending" :can-upload="album.canUpload" />
+    <AlbumGalleryInvite />
+    <AlbumWishes :viewer="album.viewer" />
+    <AlbumFooter :ending="album.ending" :role="album.viewer.role" />
+    <AlbumWishSender v-if="album.viewer.role === 'guest'" :guest-name="album.viewer.name" />
   </main>
 </template>

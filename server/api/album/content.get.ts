@@ -1,4 +1,4 @@
 export default defineEventHandler(async (event) => {
-  const role = await requireAlbumAccess(event)
-  return getAlbumContent(event, role === 'owner')
+  const viewer = await requireAlbumViewer(event)
+  return { ...await getAlbumContent(event, viewer.role === 'owner'), viewer: toViewer(viewer) }
 })

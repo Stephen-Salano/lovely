@@ -8,7 +8,9 @@ const chapters = [
   { page: '13', title: 'Ten Things I Love', href: '#ten-things' },
   { page: '15', title: 'A Year at a Glance', href: '#a-year-at-a-glance' },
   { page: '17', title: 'A Bunch of Graduates', href: '#graduates' },
-  { page: '19', title: 'Together, Always', href: '#together' },
+  { page: '19', title: 'Graduation Day', href: '#graduation-day' },
+  { page: '21', title: 'Wishes for Daisy', href: '#wishes' },
+  { page: '23', title: 'Together, Always', href: '#together' },
 ]
 </script>
 

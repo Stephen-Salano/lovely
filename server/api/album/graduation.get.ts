@@ -1,6 +1,4 @@
 export default defineEventHandler(async (event) => {
-  if (await requireAlbumAccess(event) !== 'owner')
-    throw createError({ statusCode: 403, statusMessage: 'Only Stephen can manage the graduation photo' })
-
+  await requireRole(event, ['owner'])
   return { photo: await getDaisyGraduationPhoto(event) }
 })
