@@ -383,7 +383,9 @@
   transition: transform 900ms var(--ease-out);
 }
 
-.bento__tile:hover .bento__open img { transform: scale(1.04); }
+@media (hover: hover) {
+  .bento__tile:hover .bento__open img { transform: scale(1.04); }
+}
 
 .bento__by {
   position: absolute;
@@ -820,7 +822,9 @@
 
 .stat:nth-child(odd) { --tilt: -0.8deg; }
 .stat:nth-child(even) { --tilt: 0.7deg; }
-.stat:hover { rotate: 0deg; translate: 0 -3px; }
+@media (hover: hover) {
+  .stat:hover { rotate: 0deg; translate: 0 -3px; }
+}
 
 .stat--lavender { background: #e9e1f7; }
 .stat--blush { background: #f9d6e4; }
@@ -905,13 +909,16 @@
   transition: rotate 450ms var(--ease-spring), translate 450ms var(--ease-spring), box-shadow 450ms ease;
 }
 
-.bento__tile:hover,
-.bento__tile:focus-within {
-  z-index: 1;
-  rotate: 0deg;
-  translate: 0 -4px;
-  box-shadow: 0 2px 4px #2a1a3322, 0 22px 40px #2a1a332e;
+@media (hover: hover) {
+  .bento__tile:hover {
+    z-index: 1;
+    rotate: 0deg;
+    translate: 0 -4px;
+    box-shadow: 0 2px 4px #2a1a3322, 0 22px 40px #2a1a332e;
+  }
 }
+
+.bento__tile:focus-within { z-index: 1; rotate: 0deg; }
 
 .bento__open {
   overflow: clip;

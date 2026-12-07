@@ -19,6 +19,9 @@ export default defineEventHandler(async (event) => {
   try {
     const { size } = await handle.stat()
     setResponseHeader(event, 'Content-Type', video ? 'video/mp4' : 'image/webp')
+    // Kept in this signed-in browser only (never a shared cache), so scrolling back or
+    // returning later doesn't download every photo and clip again.
+    setResponseHeader(event, 'Cache-Control', 'private, max-age=3600')
     if (video)
       setResponseHeader(event, 'Accept-Ranges', 'bytes')
 

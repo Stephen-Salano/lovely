@@ -3,11 +3,28 @@ import type { AlbumContent } from '#shared/types/album'
 import type { AlbumRole } from '#shared/types/guests'
 
 defineProps<{ ending: AlbumContent['ending'], role: AlbumRole }>()
+
+// Start fetching the blurred backdrop about two screens before it arrives.
+const backdrop = useTemplateRef<HTMLImageElement>('backdrop')
+const near = ref(false)
+let nearby: IntersectionObserver | undefined
+onMounted(() => {
+  if (!backdrop.value)
+    return
+  nearby = new IntersectionObserver(([entry]) => {
+    if (entry?.isIntersecting) {
+      near.value = true
+      nearby?.disconnect()
+    }
+  }, { rootMargin: '200% 0px' })
+  nearby.observe(backdrop.value)
+})
+onBeforeUnmount(() => nearby?.disconnect())
 </script>
 
 <template>
   <footer id="together" class="back-cover">
-    <img class="back-cover__backdrop" :src="ending.backdrop.src" :width="ending.backdrop.width" :height="ending.backdrop.height" alt="" loading="lazy" decoding="async" draggable="false">
+    <img ref="backdrop" class="back-cover__backdrop" :src="ending.backdrop.src" :width="ending.backdrop.width" :height="ending.backdrop.height" alt="" :loading="near ? 'eager' : 'lazy'" decoding="async" draggable="false">
     <div class="back-cover__print" data-reveal>
       <LivePhoto :clip="ending.clip" sizes="(min-width: 900px) 420px, 76vw" />
       <h2 class="back-cover__words">

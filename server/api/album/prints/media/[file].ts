@@ -17,6 +17,8 @@ export default defineEventHandler(async (event) => {
   try {
     const { size } = await handle.stat()
     setResponseHeader(event, 'Content-Type', 'image/webp')
+    // Each print has its own id, so this browser can keep it for a while.
+    setResponseHeader(event, 'Cache-Control', 'private, max-age=3600')
     setResponseHeader(event, 'Content-Length', size)
     if (event.method === 'HEAD' || event.node.res.destroyed)
       return send(event, '')
