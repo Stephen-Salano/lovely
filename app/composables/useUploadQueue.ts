@@ -57,7 +57,7 @@ async function loadImage(source: Blob) {
  * edge. Drawing to a canvas also applies the photo's rotation and drops its metadata,
  * including location. Nobody is ever told a photo is too big.
  */
-async function shrink(file: File) {
+export async function shrinkPhoto(file: File) {
   const image = await loadImage(file)
   const scale = Math.min(1, galleryLimits.longEdge / Math.max(image.naturalWidth, image.naturalHeight))
   const canvas = document.createElement('canvas')
@@ -69,7 +69,7 @@ async function shrink(file: File) {
   return { blob, width: image.naturalWidth * scale, height: image.naturalHeight * scale }
 }
 
-async function applyCrop(source: Blob, crop: Crop) {
+export async function cropPhoto(source: Blob, crop: Crop) {
   if (crop.aspect === 'original')
     return source
   const image = await loadImage(source)
@@ -145,7 +145,7 @@ export function useUploadQueue(onUploaded: (photo: GalleryPhoto) => void) {
     if (!payload || !item)
       return
     try {
-      const { blob, width, height } = await shrink(payload.file)
+      const { blob, width, height } = await shrinkPhoto(payload.file)
       payload.prepared = blob
       Object.assign(item, { thumb: URL.createObjectURL(blob), width, height, status: 'ready' })
     }
@@ -164,7 +164,7 @@ export function useUploadQueue(onUploaded: (photo: GalleryPhoto) => void) {
     if (!item || !payload?.prepared)
       return
     item.crop = crop
-    const preview = await applyCrop(payload.prepared, crop)
+    const preview = await cropPhoto(payload.prepared, crop)
     if (item.thumb)
       URL.revokeObjectURL(item.thumb)
     item.thumb = URL.createObjectURL(preview)
@@ -217,7 +217,7 @@ export function useUploadQueue(onUploaded: (photo: GalleryPhoto) => void) {
     if (!payload)
       return
     const key = item.id
-    const body = payload.prepared ? await applyCrop(payload.prepared, item.crop) : payload.file
+    const body = payload.prepared ? await cropPhoto(payload.prepared, item.crop) : payload.file
 
     for (let attempt = 0; ; attempt++) {
       await online()

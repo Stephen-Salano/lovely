@@ -59,3 +59,25 @@ export const galleryLimits = {
   bytes: 40 * 1024 * 1024,
   perGuest: 30,
 } as const
+
+/** Stephen's little numbers page: counts only, no messages or photos. */
+export interface AlbumStats {
+  generatedAt: string
+  people: {
+    visitors: number
+    guestsInvited: number
+    guestsActive: number
+    guestsVisited: number
+    invitedByDaisy: number
+  }
+  daisy: { firstOpened: string | null, lastSeen: string | null, visits: number }
+  wishes: { total: number, people: number, latest: string | null }
+  emails: { configured: boolean, sent: number, waiting: number, notSent: number, lastDay: number, dailyLimit: number }
+  photos: { total: number, people: number, latest: string | null }
+  graduates: { portraitPublished: boolean, daisyPrints: number }
+  kisses: number
+  visitors: { name: string, role: AlbumRole, firstSeen: string, lastSeen: string, visits: number }[]
+}
+
+/** The most kisses one request may report (they are batched in the browser). */
+export const kissBatchLimit = 40

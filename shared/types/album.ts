@@ -62,6 +62,39 @@ export interface AlbumContent {
     stephen: AlbumPhoto
     daisy: AlbumPhoto | null
     family: AlbumPhoto[]
+    /** Up to two prints Daisy (or Stephen) adds beside hers, e.g. with her family. */
+    daisyFamily: DaisyPrint[]
   }
   ending: { clip: AlbumClip, backdrop: AlbumPhoto }
+  /** Stephen's note to Daisy, shown before the magazine. Only Daisy and Stephen receive it. */
+  greeting?: InkParagraph[]
 }
+
+export interface DaisyPrint {
+  id: string
+  src: string
+  srcset: string
+  width: number
+  height: number
+  alt: string
+  caption: string
+}
+
+export const daisyPrintLimits = { count: 2, caption: 40 } as const
+
+/** Stephen's editable words, as lightly marked-up text (see shared/utils/ink.ts). */
+export interface AlbumWords {
+  essay: string[]
+  letter: string[]
+  tenThings: string[]
+  greeting: string[]
+}
+
+export const wordLimits = {
+  paragraph: 900,
+  thing: 180,
+  essay: 8,
+  letter: 10,
+  tenThings: 10,
+  greeting: 6,
+} as const

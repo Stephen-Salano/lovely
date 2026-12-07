@@ -130,33 +130,33 @@ them in place. Curate near-duplicates instead of repeating every export.
 
 ## Where things stand
 
-- PR #1 (public landing, preview, deployment scaffold) and PR #2 (the album,
-  approved by Stephen in the browser) are merged into `main`.
-- The guest-access milestone is on `feat/guest-access`, reviewed by Stephen in
-  the browser, including a real Mailtrap Sandbox send:
-  - Unknown pages give a magazine-styled 404. `/manage` and the graduation-photo
-    API answer 404 to everyone but the owner; `/guests` answers 404 to guests.
-  - Stephen or Daisy invite guests on `/guests` (Google email, 24/48/168 hours),
-    extend or remove them. Roles are checked on every request, so removal is
-    immediate. Guests see the same album.
-  - Guests hold the daisy button to send Daisy a wish (name, up to 280 visible
-    characters, emoji row). Wishes show on the album's wall and are emailed to
-    Daisy through a persistent outbox: one send at a time 2.5 s apart, backoff
-    retries, a 24-hour cap (`NUXT_MAIL_DAILY_LIMIT`, default 140, under
-    Mailtrap's free 150/day), and no retries once Mailtrap reports a quota.
-  - `/gallery`: everyone signed in can share Graduation Day photos (shrunk to
-    2048 px in the browser, optional crop, one-at-a-time upload queue with
-    retries and idempotency keys; 30 per guest). Stephen and Daisy can moderate
-    and download all as a zip; guests cannot download.
-  - Stephen considered polaroid-style gallery tiles; the rounded bento tiles
-    were accepted as good enough.
-- The drafted copy (essay, letter, ten things) lives in
-  `server/utils/album-copy.ts`, built from facts Stephen gave; he may still edit it.
-- Prepared media is in ignored `.data/media`; it must be restaged and recopied
-  to private server storage (see Album deployment). Source media was not changed
-  or committed. Public deployment and real Google sign-in were not completed in
-  this milestone; recheck the live state of `daisy.sirlano.com` rather than
-  assuming.
+- PR #1 (public landing), PR #2 (the album) and PR #3 (guest access: `/guests`,
+  wishes with a mail outbox, the `/gallery` of Graduation Day photos, the 404
+  pages) are merged. The site is live on Coolify at `https://daisy.sirlano.com`
+  with Google sign-in working; recheck its live state rather than assuming.
+- `feat/daisy-family-prints` (reviewed by Stephen in the browser) adds:
+  - Daisy's family prints: Stephen or Daisy add up to 2 prints beside her
+    portrait in A Bunch of Graduates (`/api/album/prints`, stored in `prints/`).
+  - Stephen can send wishes too (everyone except Daisy). Witty over-limit notes
+    (`limitNote` in `shared/utils/text.ts`) appear as a bubble under the field.
+  - `/words` (owner only): Stephen edits the greeting, the essay, the From Him
+    letter and Ten Things with ink marks; saved to `words.json`, falling back to
+    the drafts in `server/utils/album-copy.ts`.
+  - Daisy's greeting note before the magazine (cookie `lovely-greeted`), with
+    confetti when she opens it; Stephen can preview it from his menu.
+  - A floating control center (bottom left) for Stephen and Daisy: wishes,
+    gallery, guests, words, portrait, numbers, greeting, sign out.
+  - Live updates without reloading (`useLiveRefresh` polls while visible): new
+    wishes and photos poof in; a pill announces wishes arriving off screen. A
+    sender's own wish waits until the wall is on screen; the page never jumps.
+  - Polaroid gallery tiles, a daisy riding the reading bar, a bigger kiss that
+    lands above the finger, and Daisy's portrait developing like a polaroid the
+    first time each device sees each version.
+  - `/stats` (owner only): visitors (`visits.json`, a visit = 30 min apart),
+    guests, wishes, photos, emails, kisses (`counters.json`). Counts and names
+    only; no messages, photos or addresses.
+- Prepared media is in ignored `.data/media`; restage and recopy it to the
+  server mount if it changes (see Album deployment). Source media is untouched.
 
 ## Conventions
 
@@ -218,6 +218,11 @@ them in place. Curate near-duplicates instead of repeating every export.
   addresses for the owner and recipient. Register
   `https://daisy.sirlano.com/auth/google` as the Google web client's redirect URI.
   Keep `NUXT_PUBLIC_ALBUM_OPEN` false until the photos and sign-in are ready.
+- On Coolify: the private data is a Directory Mount `/data/lovely` → `/app/.data`
+  owned by uid 1000. `NUXT_SITE_ORIGIN` must be `https://daisy.sirlano.com`
+  (a localhost value breaks Google's redirect URI). sirlano.com's DNS is on
+  Porkbun, so the Traefik router needs `tls.certresolver=letsencrypt-http`; the
+  default `letsencrypt` resolver uses a Cloudflare DNS challenge and fails.
 - Wish email uses Mailtrap live SMTP in production (`live.smtp.mailtrap.io`,
   port 587, user `api`, the API token as password) and a `NUXT_MAIL_FROM` on
   the verified sending domain. Local testing uses the Mailtrap Sandbox. Without

@@ -2,8 +2,8 @@ import type { WishReceipt } from '#shared/types/guests'
 import { wishLimits } from '#shared/types/guests'
 
 export default defineEventHandler(async (event): Promise<WishReceipt> => {
-  // Wishes are for guests; Stephen and Daisy are the ones being congratulated.
-  const viewer = await requireRole(event, ['guest'])
+  // Guests and Stephen send wishes; Daisy is the one being congratulated.
+  const viewer = await requireRole(event, ['guest', 'owner'])
   requireAlbumOrigin(event)
 
   const body = await readSmallJson(event)

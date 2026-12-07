@@ -1,5 +1,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { ink } from '#shared/utils/ink'
 import type { H3Event } from 'h3'
 import type { AlbumClip, AlbumContent, AlbumPhoto, CoverSlide, GlanceTile } from '#shared/types/album'
 
@@ -37,6 +38,7 @@ function isMediaInfo(value: unknown): value is MediaInfo {
 }
 
 export async function getAlbumContent(event: H3Event, canUpload: boolean): Promise<AlbumContent> {
+  const words = await getAlbumWords()
   let index: unknown
   try {
     index = JSON.parse(await readFile(albumMediaPath(event, 'index.json'), 'utf8'))
@@ -111,7 +113,7 @@ export async function getAlbumContent(event: H3Event, canUpload: boolean): Promi
     sunset: photo('sunset', 'Daisy looking out at the sunset'),
     reflections: {
       photo: photo('wedding-together', 'Stephen and Daisy dressed up together in a mirror'),
-      essay: reflectionsEssay,
+      essay: words.essay.map(ink),
     },
     kiss: photo('cheek-kiss', 'Stephen kissing Daisy on the cheek'),
     world: {
@@ -120,7 +122,7 @@ export async function getAlbumContent(event: H3Event, canUpload: boolean): Promi
         photo('fragrance-box', 'The fragrance in its box'),
         photo('fragrance-hand', 'Stephen holding the fragrance from Daisy'),
       ],
-      letter: letterFromHim,
+      letter: words.letter.map(ink),
       filmstrip: [
         photo('first-date-dinner', 'Daisy across the candlelit table on our first date'),
         photo('first-date-laugh', 'Daisy in the mirror on our first date'),
@@ -128,7 +130,7 @@ export async function getAlbumContent(event: H3Event, canUpload: boolean): Promi
         photo('cheek-kiss', 'Stephen kissing Daisy on the cheek'),
       ],
     },
-    tenThings,
+    tenThings: words.tenThings.map(ink),
     glance,
     graduates: {
       stephen: photo('stephen-graduation', 'Stephen in his graduation gown', 'Stephen'),
@@ -137,6 +139,7 @@ export async function getAlbumContent(event: H3Event, canUpload: boolean): Promi
         photo('graduation-sister', 'Stephen in his gown with his sister', 'With my sister'),
         photo('graduation-mom', 'Stephen in his gown with his mom', 'With my mom'),
       ],
+      daisyFamily: await listDaisyPrints(),
     },
     ending: {
       clip: clip('together', 'Stephen and Daisy in the mirror, a kiss on the cheek', 'Stephen and Daisy in the mirror'),

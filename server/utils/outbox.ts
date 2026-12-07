@@ -162,3 +162,16 @@ export async function drainOutbox() {
     running = false
   }
 }
+
+/** Counts for Stephen's numbers page. */
+export async function outboxStats() {
+  const jobs = await readJsonList(file(), isJob)
+  return {
+    configured: mailConfigured(),
+    sent: jobs.filter(job => job.status === 'sent').length,
+    waiting: jobs.filter(job => job.status === 'pending').length,
+    notSent: jobs.filter(job => job.status === 'failed' || job.status === 'skipped').length,
+    lastDay: emailsInLastDay(jobs),
+    dailyLimit: Number(useRuntimeConfig().mailDailyLimit || 140),
+  }
+}

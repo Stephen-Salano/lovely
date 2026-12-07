@@ -3,7 +3,85 @@ import type { Viewer, Wish } from '#shared/types/guests'
 
 const props = defineProps<{ viewer: Viewer }>()
 
-const { data: wishes } = await useFetch<Wish[]>('/api/wishes', { key: 'wishes', default: () => [] })
+const { data: wishes, refresh } = await useFetch<Wish[]>('/api/wishes', { key: 'wishes', default: () => [] })
+useLiveRefresh(refresh)
+// A wish the viewer just sent waits here until they close the card, so they get to watch it land.
+const held = useState<string[]>('wishes-held', () => [])
+const shown = computed(() => wishes.value.filter(wish => !held.value.includes(wish.id)))
+
+/*
+ * Wishes that arrive while the wall is off screen: a little pill at the top says so,
+ * and takes you there. Your own wishes don't count; you already know about those.
+ */
+const wall = useTemplateRef<HTMLElement>('wall')
+// Your own wish, after the card closes: it waits until the wall is on screen, then poofs in.
+const sentWaiting = useState('wishes-sent-waiting', () => false)
+const ownWaiting = ref(false)
+let landTimer: ReturnType<typeof setTimeout> | undefined
+let ownTimer: ReturnType<typeof setTimeout> | undefined
+
+function land() {
+  clearTimeout(landTimer)
+  clearTimeout(ownTimer)
+  ownWaiting.value = false
+  landTimer = setTimeout(() => {
+    held.value = []
+    sentWaiting.value = false
+  }, 250)
+}
+
+watch(sentWaiting, (waiting) => {
+  if (!waiting)
+    return
+  if (wallInView)
+    return land()
+  // Not near the wall: leave the page where it is, and say where the wish went.
+  ownWaiting.value = true
+  clearTimeout(ownTimer)
+  ownTimer = setTimeout(() => {
+    ownWaiting.value = false
+  }, 12_000)
+})
+const known = new Set<string>()
+const unseen = ref(0)
+let wallInView = false
+let watcher: IntersectionObserver | undefined
+
+watch(shown, (list) => {
+  const fresh = list.filter(wish => !known.has(wish.id))
+  fresh.forEach(wish => known.add(wish.id))
+  if (!import.meta.client || wallInView)
+    return
+  unseen.value += fresh.filter(wish => !wish.mine).length
+})
+
+onMounted(() => {
+  shown.value.forEach(wish => known.add(wish.id))
+  if (!wall.value)
+    return
+  watcher = new IntersectionObserver(([entry]) => {
+    wallInView = !!entry?.isIntersecting
+    if (wallInView) {
+      unseen.value = 0
+      if (sentWaiting.value)
+        land()
+    }
+  }, { threshold: 0.15 })
+  watcher.observe(wall.value)
+})
+
+onBeforeUnmount(() => {
+  watcher?.disconnect()
+  clearTimeout(landTimer)
+  clearTimeout(ownTimer)
+})
+
+function goToWall() {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  wall.value?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+  unseen.value = 0
+  ownWaiting.value = false
+}
 const moderator = computed(() => props.viewer.role !== 'guest')
 const removing = ref<string | null>(null)
 
@@ -30,17 +108,28 @@ async function remove(wish: Wish) {
 </script>
 
 <template>
-  <section id="wishes" class="wishes" aria-labelledby="wishes-title">
+  <section id="wishes" ref="wall" class="wishes" aria-labelledby="wishes-title">
+    <Teleport to="body">
+      <Transition name="wish-nudge" type="transition" mode="out-in">
+        <button v-if="ownWaiting" key="own" type="button" class="wish-nudge" @click="goToWall">
+          <span aria-hidden="true">💌</span> Your wish is on the wall <span class="wish-nudge__go">See it</span>
+        </button>
+        <button v-else-if="unseen" key="new" type="button" class="wish-nudge" @click="goToWall">
+          <span aria-hidden="true">💌</span> {{ unseen }} new wish{{ unseen === 1 ? '' : 'es' }} for Daisy
+        </button>
+      </Transition>
+    </Teleport>
+    <span class="visually-hidden" aria-live="polite">{{ ownWaiting ? 'Your wish is on the wall.' : unseen ? `${unseen} new wish${unseen === 1 ? '' : 'es'} for Daisy` : '' }}</span>
     <header class="wishes__head" data-reveal>
       <p class="wishes__kicker">Letters to the editor</p>
       <h2 id="wishes-title">Wishes for <em>Daisy</em></h2>
-      <p v-if="viewer.role === 'guest'" class="wishes__deck">Hold the little daisy button to add yours. 💜</p>
+      <p v-if="viewer.role !== 'recipient'" class="wishes__deck">Hold the little daisy button to add yours. 💜</p>
       <p v-else class="wishes__deck">Congratulations from everyone who came along.</p>
     </header>
 
-    <ul v-if="wishes.length" class="wishes__wall">
+    <TransitionGroup v-if="shown.length" tag="ul" name="poof" class="wishes__wall">
       <li
-        v-for="(wish, index) in wishes"
+        v-for="(wish, index) in shown"
         :key="wish.id"
         class="wish-note"
         :class="[`wish-note--${tones[index % tones.length]}`, { 'wish-note--wide': wish.message.length > 140 }]"
@@ -59,7 +148,7 @@ async function remove(wish: Wish) {
           ×
         </button>
       </li>
-    </ul>
+    </TransitionGroup>
     <p v-else class="wishes__empty" data-reveal>The first wishes will land here on graduation day. 🌼</p>
   </section>
 </template>

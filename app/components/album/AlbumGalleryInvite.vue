@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { GalleryList } from '#shared/types/guests'
 
-const { data } = await useFetch<GalleryList>('/api/gallery', { key: 'gallery', lazy: true, server: false })
+const { data, refresh } = await useFetch<GalleryList>('/api/gallery', { key: 'gallery', lazy: true, server: false })
+useLiveRefresh(refresh, 30_000)
 const preview = computed(() => data.value?.photos.slice(0, 5) ?? [])
 </script>
 
@@ -15,10 +16,10 @@ const preview = computed(() => data.value?.photos.slice(0, 5) ?? [])
         {{ preview.length ? 'Open the gallery' : 'Add the first photos' }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
-    <ul v-if="preview.length" class="day-invite__prints" aria-hidden="true">
+    <TransitionGroup v-if="preview.length" tag="ul" name="poof" class="day-invite__prints" aria-hidden="true">
       <li v-for="(photo, index) in preview" :key="photo.id" :style="{ '--i': index }">
         <img :src="photo.thumb" :width="photo.width" :height="photo.height" alt="" loading="lazy" decoding="async" draggable="false">
       </li>
-    </ul>
+    </TransitionGroup>
   </section>
 </template>
