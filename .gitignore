@@ -9,3 +9,6 @@ test-results/
 .env.*
 !.env.example
 *.log
+
+# Python caches from the dev-only cutout script
+__pycache__/

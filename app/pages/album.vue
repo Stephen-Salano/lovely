@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import type { AlbumContent } from '#shared/types/album'
+import '@fontsource/inspiration/latin-400.css'
+import '@fontsource/inter/latin-800.css'
+import '@fontsource-variable/caveat/wght.css'
+import '@fontsource-variable/dancing-script/wght.css'
+import '~/assets/css/album.css'
+
+useSeoMeta({ title: 'My Daisy · The Graduation Issue', robots: 'noindex, nofollow' })
+
+const { data: album, error } = await useFetch<AlbumContent>('/api/album/content', {
+  key: 'graduation-album',
+})
+if (error.value) {
+  throw createError({
+    statusCode: error.value.statusCode || 500,
+    statusMessage: error.value.statusCode === 503 ? 'The album is still being prepared' : 'The album could not be opened',
+  })
+}
+
+const root = useTemplateRef<HTMLElement>('root')
+useReveal(root)
+
+function guardMedia(event: Event) {
+  if (event.target instanceof HTMLImageElement || event.target instanceof HTMLVideoElement)
+    event.preventDefault()
+}
+</script>
+
+<template>
+  <main v-if="album" ref="root" class="album" @contextmenu="guardMedia" @dragstart="guardMedia">
+    <div class="album__progress" aria-hidden="true" />
+    <AlbumCover :slides="album.cover" />
+    <AlbumEnvelope :photo="album.envelope" />
+    <AlbumGreeting :photo="album.sunset" />
+    <AlbumContents />
+    <AlbumCalendar />
+    <AlbumReflections :reflections="album.reflections" />
+    <AlbumInterlude />
+    <AlbumMarquee :photo="album.kiss" />
+    <AlbumHerWorld :world="album.world" />
+    <AlbumTenThings :things="album.tenThings" />
+    <AlbumGlance :tiles="album.glance" />
+    <AlbumGraduates :graduates="album.graduates" />
+    <AlbumFooter :ending="album.ending" :can-upload="album.canUpload" />
+  </main>
+</template>
