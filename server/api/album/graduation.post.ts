@@ -3,8 +3,9 @@ import { rename, rm, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 export default defineEventHandler(async (event) => {
-  if (await requireAlbumAccess(event) !== 'owner')
-    throw createError({ statusCode: 403, statusMessage: 'Only Stephen can publish the graduation photo' })
+  if (await getAlbumRole(event) !== 'owner')
+    throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  await requireAlbumAccess(event)
   requireAlbumOrigin(event)
 
   if (getRequestHeader(event, 'content-type') !== 'image/jpeg')

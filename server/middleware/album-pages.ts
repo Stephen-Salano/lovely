@@ -5,8 +5,9 @@ export default defineEventHandler(async (event) => {
 
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   const role = await getAlbumRole(event)
+  // The photo manager is the owner's alone; to everyone else it does not exist.
+  if (path === '/manage' && role !== 'owner')
+    throw createError({ statusCode: 404, statusMessage: 'Page not found' })
   if (!role)
     return sendRedirect(event, '/?gift=open')
-  if (path === '/manage' && role !== 'owner')
-    return sendRedirect(event, '/album')
 })
