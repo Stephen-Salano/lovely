@@ -17,17 +17,26 @@ export default defineEventHandler(async (event) => {
   const video = file.endsWith('.mp4')
 
   try {
-    const { size } = await handle.stat()
+    const { size, mtimeMs } = await handle.stat()
+    const etag = `"${size.toString(16)}-${Math.trunc(mtimeMs).toString(16)}"`
+    // Kept in this signed-in browser only (never a shared cache) for a day. After that the browser
+    // asks again with the ETag: access is rechecked, and an unchanged file isn't downloaded again.
+    setResponseHeader(event, 'Cache-Control', 'private, max-age=86400')
+    setResponseHeader(event, 'ETag', etag)
+    if (getRequestHeader(event, 'if-none-match')?.includes(etag))
+      return sendNoContent(event, 304)
+
     setResponseHeader(event, 'Content-Type', video ? 'video/mp4' : 'image/webp')
-    // Kept in this signed-in browser only (never a shared cache), so scrolling back or
-    // returning later doesn't download every photo and clip again.
-    setResponseHeader(event, 'Cache-Control', 'private, max-age=3600')
     if (video)
       setResponseHeader(event, 'Accept-Ranges', 'bytes')
 
     let start = 0
     let end = size - 1
-    const range = video && event.method === 'GET' ? getRequestHeader(event, 'range') : undefined
+    // Resuming an older version of a clip gets the whole new file, never a mix of the two.
+    const ifRange = getRequestHeader(event, 'if-range')
+    const range = video && event.method === 'GET' && (!ifRange || ifRange === etag)
+      ? getRequestHeader(event, 'range')
+      : undefined
     if (range) {
       const match = /^bytes=(\d*)-(\d*)$/.exec(range)
       const [, first, last] = match ?? []

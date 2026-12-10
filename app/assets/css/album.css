@@ -2029,6 +2029,36 @@ ol.ink--hand .ink__line::before {
   opacity: 1;
 }
 
+/* Centered, because tiles in A Year at a Glance crop and pan their edges. */
+.live-photo__play {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #000000a6;
+  color: #fff;
+  font: 600 14px / 1 system-ui, sans-serif;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.live-photo__play:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.live-photo__play svg {
+  width: 14px;
+  fill: currentColor;
+}
+
 /* ---------- 12 A bunch of graduates ---------- */
 
 .graduates {

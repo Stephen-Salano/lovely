@@ -90,6 +90,8 @@ for (const [name, source] of Object.entries(clips)) {
     '-hide_banner', '-loglevel', 'error', '-y', '-i', input,
     '-an', '-map_metadata', '-1', '-map_chapters', '-1',
     '-vf', 'fps=30,scale=\'min(720,iw)\':-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25',
+    // Keeps every clip light enough to play smoothly on mobile data.
+    '-maxrate', '900k', '-bufsize', '1800k',
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     join(destination, `${name}.mp4`),
   ], { stdio: 'inherit' })
